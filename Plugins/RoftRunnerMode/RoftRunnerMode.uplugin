@@ -1,0 +1,25 @@
+{
+  "FileVersion": 3,
+  "Version": 1,
+  "VersionName": "1.0.0",
+  "FriendlyName": "Roft Koşucu Modu",
+  "Description": "Üç şeritli otomatik koşu, metreye bağlı hız seviyeleri ve Mover entegrasyonu.",
+  "Category": "Oyun",
+  "CreatedBy": "Roft Runner",
+  "CanContainContent": false,
+  "IsBetaVersion": false,
+  "Installed": false,
+  "Plugins": [
+    {
+      "Name": "Mover",
+      "Enabled": true
+    }
+  ],
+  "Modules": [
+    {
+      "Name": "RoftRunnerMode",
+      "Type": "Runtime",
+      "LoadingPhase": "Default"
+    }
+  ]
+}
