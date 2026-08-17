@@ -400,6 +400,14 @@ float UKosucuModuBileseni::SeritOfsetiniHesapla(int32 Serit) const
     return (FMath::Clamp(Serit, 0, Ayarlar.SeritSayisi - 1) - OrtaSerit) * Ayarlar.SeritAraligi;
 }
 
+FVector UKosucuModuBileseni::SeritDunyaKonumunuGetir(int32 Serit, float IleriMetre, float Yukseklik) const
+{
+    return ParkurMerkezKonumu
+        + KosuYonu * (IleriMetre * 100.0f)
+        + SagYonu * SeritOfsetiniHesapla(Serit)
+        + FVector::UpVector * Yukseklik;
+}
+
 void UKosucuModuBileseni::KosuyuBaslat()
 {
     if (!Ayarlar.bKosucuModuAktif)

@@ -72,6 +72,18 @@ public:
     UFUNCTION(BlueprintCallable, Category="Koşucu Modu|Şerit", meta=(DisplayName="Belirtilen Şeride Geç"))
     void SerideGec(int32 YeniSerit);
 
+    UFUNCTION(BlueprintPure, Category="Koşucu Modu|Parkur", meta=(DisplayName="Parkur Başlangıç Merkezi"))
+    FVector ParkurBaslangicMerkeziniGetir() const { return ParkurMerkezKonumu; }
+
+    UFUNCTION(BlueprintPure, Category="Koşucu Modu|Parkur", meta=(DisplayName="Koşu Yönü"))
+    FVector KosuYonunuGetir() const { return KosuYonu; }
+
+    UFUNCTION(BlueprintPure, Category="Koşucu Modu|Parkur", meta=(DisplayName="Parkur Sağ Yönü"))
+    FVector SagYonunuGetir() const { return SagYonu; }
+
+    UFUNCTION(BlueprintPure, Category="Koşucu Modu|Şerit", meta=(DisplayName="Şerit Dünya Konumu"))
+    FVector SeritDunyaKonumunuGetir(int32 Serit, float IleriMetre, float Yukseklik = 0.0f) const;
+
     void AyarlariUygula(const FKosucuModuAyarlari& YeniAyarlar);
 
 private:

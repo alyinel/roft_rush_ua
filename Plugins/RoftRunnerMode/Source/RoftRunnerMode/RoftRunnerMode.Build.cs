@@ -12,12 +12,20 @@ public class RoftRunnerMode : ModuleRules
             "CoreUObject",
             "Engine",
             "InputCore",
-            "Mover"
+            "Mover",
+            "UMG",
+            "Slate",
+            "SlateCore"
         });
 
         PrivateDependencyModuleNames.AddRange(new[]
         {
             "DeveloperSettings"
         });
+
+        if (Target.bBuildEditor)
+        {
+            PrivateDependencyModuleNames.AddRange(new[] { "UnrealEd", "AssetRegistry" });
+        }
     }
 }
