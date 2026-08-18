@@ -15,6 +15,7 @@
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "Camera/CameraComponent.h"
+#include "KosucuKameraYoneticisi.h"
 
 AAnaMenuYoneticisi::AAnaMenuYoneticisi()
 {
@@ -51,6 +52,13 @@ void AAnaMenuYoneticisi::BeginPlay()
     KarakterYakalamaKamerasi->TextureTarget = KarakterRenderTarget;
     KarakterYakalamaKamerasi->ShowOnlyComponents.Reset();
     KarakterYakalamaKamerasi->ShowOnlyComponent(VitrinKarakteri);
+    if (MenuWidgetSinifi == UAnaMenuWidget::StaticClass())
+    {
+        if (UClass* HazirTasarim = LoadClass<UAnaMenuWidget>(nullptr, TEXT("/Game/UI/WBP_AnaMenu.WBP_AnaMenu_C")))
+        {
+            MenuWidgetSinifi = HazirTasarim;
+        }
+    }
     SeciliKarakter = FMath::Clamp(BaslangicKarakteri, 0, FMath::Max(0, MenuKarakterleri.Num() - 1));
     KarakteriUygula(false);
     if (bOtomatikMenuyuAc) MenuyuAc();
@@ -111,6 +119,12 @@ void AAnaMenuYoneticisi::OtomatikKurulumuYap()
         MenuKamerasi = GetWorld()->SpawnActor<ACameraActor>(KameraKonumu, (Hedef - KameraKonumu).Rotation(), Params);
     }
 
+    if (MenuKamerasi && MenuKamerasi->GetCameraComponent())
+    {
+        MenuKamerasi->GetCameraComponent()->SetConstraintAspectRatio(false);
+        MenuKamerasi->GetCameraComponent()->SetAspectRatio(9.0f / 16.0f);
+    }
+
     if (UCameraComponent* OyuncuKamerasi = Pawn->FindComponentByClass<UCameraComponent>())
     {
         OyuncuKamerasi->ComponentTags.AddUnique(TEXT("Oyuncu_Takip_Kamerasi"));
@@ -163,7 +177,13 @@ void AAnaMenuYoneticisi::OyunuBaslat()
     VitrinKarakteri->SetVisibility(false, true);
     KarakterYakalamaKamerasi->SetVisibility(false);
 
-    const float ToplamSure = FMath::Max(0.02f, KameraGecisSuresi);
+    float ToplamSure = FMath::Max(0.02f, KameraGecisSuresi);
+    TActorIterator<AKosucuKameraYoneticisi> KameraIt(GetWorld());
+    if (KameraIt)
+    {
+        ToplamSure = FMath::Max(0.05f, KameraIt->MenudenOyunaKameraGecisSuresi);
+        KameraIt->KameraGecisiniBaslat(ToplamSure);
+    }
     if (bGecisteKararmaKullan && PC->PlayerCameraManager)
     {
         const float YariSure = ToplamSure * 0.5f;

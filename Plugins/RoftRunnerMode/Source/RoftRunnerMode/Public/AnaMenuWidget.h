@@ -20,11 +20,15 @@ public:
 
 protected:
     virtual TSharedRef<SWidget> RebuildWidget() override;
+    virtual void NativeConstruct() override;
 
 private:
     FReply OynaTiklandi();
     FReply SolTiklandi();
     FReply SagTiklandi();
+    UFUNCTION() void BlueprintOynaTiklandi();
+    UFUNCTION() void BlueprintSolTiklandi();
+    UFUNCTION() void BlueprintSagTiklandi();
     TWeakObjectPtr<AAnaMenuYoneticisi> Yonetici;
     TSharedPtr<STextBlock> KarakterYazisi;
     TSharedPtr<FSlateBrush> KarakterFircası;

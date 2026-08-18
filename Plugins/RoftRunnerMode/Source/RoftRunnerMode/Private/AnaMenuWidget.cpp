@@ -13,11 +13,19 @@
 #include "Engine/TextureRenderTarget2D.h"
 #include "Materials/MaterialInterface.h"
 #include "Materials/MaterialInstanceDynamic.h"
+#include "Blueprint/WidgetTree.h"
+#include "Components/Button.h"
+#include "Components/Image.h"
+#include "Components/TextBlock.h"
 
 void UAnaMenuWidget::YoneticiyiAyarla(AAnaMenuYoneticisi* YeniYonetici) { Yonetici = YeniYonetici; KarakterYazisiniGuncelle(); }
 
 TSharedRef<SWidget> UAnaMenuWidget::RebuildWidget()
 {
+    if (WidgetTree && WidgetTree->RootWidget)
+    {
+        return Super::RebuildWidget();
+    }
     const FAnaMenuGorselAyarlari* G = Yonetici.IsValid() ? &Yonetici->GorselAyarlar : nullptr;
     const FLinearColor Vurgu = G ? G->VurguRengi : FLinearColor(1.f, .48f, .03f, 1.f);
     const FLinearColor Panel = G ? G->PanelRengi : FLinearColor(.02f, .08f, .16f, .82f);
@@ -79,8 +87,38 @@ TSharedRef<SWidget> UAnaMenuWidget::RebuildWidget()
     return Katman;
 }
 
-void UAnaMenuWidget::KarakterYazisiniGuncelle() { if (KarakterYazisi.IsValid() && Yonetici.IsValid()) KarakterYazisi->SetText(Yonetici->SeciliKarakterAdiniGetir()); }
+void UAnaMenuWidget::NativeConstruct()
+{
+    Super::NativeConstruct();
+    if (!WidgetTree) return;
+    if (UButton* B = Cast<UButton>(WidgetTree->FindWidget(TEXT("BTN_Oyna")))) B->OnClicked.AddUniqueDynamic(this, &UAnaMenuWidget::BlueprintOynaTiklandi);
+    if (UButton* B = Cast<UButton>(WidgetTree->FindWidget(TEXT("BTN_SolKarakter")))) B->OnClicked.AddUniqueDynamic(this, &UAnaMenuWidget::BlueprintSolTiklandi);
+    if (UButton* B = Cast<UButton>(WidgetTree->FindWidget(TEXT("BTN_SagKarakter")))) B->OnClicked.AddUniqueDynamic(this, &UAnaMenuWidget::BlueprintSagTiklandi);
+    if (UImage* I = Cast<UImage>(WidgetTree->FindWidget(TEXT("IMG_MenuKarakteri"))))
+    {
+        if (Yonetici.IsValid() && Yonetici->KarakterRenderTargetiniGetir())
+        {
+            if (UMaterialInterface* Temel = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/UI/M_MenuKarakterKompozit.M_MenuKarakterKompozit")))
+            {
+                KarakterKompozitMateryali = UMaterialInstanceDynamic::Create(Temel, this);
+                KarakterKompozitMateryali->SetTextureParameterValue(TEXT("MenuKarakterTexture"), Yonetici->KarakterRenderTargetiniGetir());
+                I->SetBrushFromMaterial(KarakterKompozitMateryali);
+            }
+        }
+    }
+    KarakterYazisiniGuncelle();
+}
+
+void UAnaMenuWidget::KarakterYazisiniGuncelle()
+{
+    if (!Yonetici.IsValid()) return;
+    if (KarakterYazisi.IsValid()) KarakterYazisi->SetText(Yonetici->SeciliKarakterAdiniGetir());
+    if (WidgetTree) if (UTextBlock* T = Cast<UTextBlock>(WidgetTree->FindWidget(TEXT("TXT_KarakterAdi")))) T->SetText(Yonetici->SeciliKarakterAdiniGetir());
+}
 FReply UAnaMenuWidget::OynaTiklandi() { if (Yonetici.IsValid()) Yonetici->OyunuBaslat(); return FReply::Handled(); }
 FReply UAnaMenuWidget::SolTiklandi() { if (Yonetici.IsValid()) Yonetici->OncekiKarakter(); return FReply::Handled(); }
 FReply UAnaMenuWidget::SagTiklandi() { if (Yonetici.IsValid()) Yonetici->SonrakiKarakter(); return FReply::Handled(); }
+void UAnaMenuWidget::BlueprintOynaTiklandi() { if (Yonetici.IsValid()) Yonetici->OyunuBaslat(); }
+void UAnaMenuWidget::BlueprintSolTiklandi() { if (Yonetici.IsValid()) Yonetici->OncekiKarakter(); }
+void UAnaMenuWidget::BlueprintSagTiklandi() { if (Yonetici.IsValid()) Yonetici->SonrakiKarakter(); }
 

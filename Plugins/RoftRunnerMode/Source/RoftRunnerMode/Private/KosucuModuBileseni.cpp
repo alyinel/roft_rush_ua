@@ -198,6 +198,7 @@ void UKosucuModuBileseni::SeritKontrolunuGuncelle(float DeltaTime)
 
     if (APlayerController* Kontrolcu = OyuncuKontrolcusunuBul())
     {
+        MobilDokunmatigiGuncelle(Kontrolcu);
         const bool bSol = Kontrolcu->WasInputKeyJustPressed(Ayarlar.SolSeritTusu)
             || Kontrolcu->WasInputKeyJustPressed(Ayarlar.AlternatifSolTusu)
             || Kontrolcu->WasInputKeyJustPressed(EKeys::Gamepad_DPad_Left);
@@ -213,6 +214,8 @@ void UKosucuModuBileseni::SeritKontrolunuGuncelle(float DeltaTime)
         {
             SagSerideGec();
         }
+
+        if (Kontrolcu->WasInputKeyJustPressed(Ayarlar.ZiplamaTusu)) bMobilZiplamaIstegi = true;
     }
 
     if (!Ayarlar.bBaslangicYonunuKilitle)
@@ -235,6 +238,35 @@ void UKosucuModuBileseni::SeritKontrolunuGuncelle(float DeltaTime)
     IstekHizi = KosuYonu * GuncelHiz + SagYonu * YanalHiz;
 }
 
+void UKosucuModuBileseni::MobilDokunmatigiGuncelle(APlayerController* Kontrolcu)
+{
+    if (!Ayarlar.bMobilKaydirmaKontrolleri || !Kontrolcu) return;
+    float X = 0.0f, Y = 0.0f;
+    bool bBasili = false;
+    Kontrolcu->GetInputTouchState(ETouchIndex::Touch1, X, Y, bBasili);
+    const FVector2D Konum(X, Y);
+
+    if (bBasili && !bDokunmaAktif)
+    {
+        bDokunmaAktif = true;
+        DokunmaBaslangici = Konum;
+        return;
+    }
+    if (bBasili || !bDokunmaAktif) return;
+
+    bDokunmaAktif = false;
+    const FVector2D Fark = Konum - DokunmaBaslangici;
+    if (Fark.Size() < Ayarlar.EnAzKaydirmaMesafesi) return;
+    if (FMath::Abs(Fark.X) > FMath::Abs(Fark.Y))
+    {
+        if (Fark.X < 0.0f) SolSerideGec(); else SagSerideGec();
+    }
+    else if (Fark.Y < 0.0f)
+    {
+        bMobilZiplamaIstegi = true;
+    }
+}
+
 void UKosucuModuBileseni::ProduceInput_Implementation(int32 SimTimeMs, FMoverInputCmdContext& InputCmdResult)
 {
     if (!Ayarlar.bKosucuModuAktif || !bKosuyor)
@@ -246,6 +278,9 @@ void UKosucuModuBileseni::ProduceInput_Implementation(int32 SimTimeMs, FMoverInp
     Inputs.SetMoveInput(EMoveInputType::Velocity, IstekHizi);
     Inputs.OrientationIntent = KosuYonu;
     Inputs.ControlRotation = KosuYonu.Rotation();
+    Inputs.bIsJumpJustPressed = bMobilZiplamaIstegi;
+    Inputs.bIsJumpPressed = bMobilZiplamaIstegi;
+    bMobilZiplamaIstegi = false;
 
     // SandboxCharacter'ın normal giriş üreticisi özel S_MoverCustomInputs
     // verisini daha önce koleksiyona ekler. Gait'i burada en son biz yazarız:

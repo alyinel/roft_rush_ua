@@ -11,6 +11,7 @@ public class RoftRunnerMode : ModuleRules
             "Core",
             "CoreUObject",
             "Engine",
+            "ApplicationCore",
             "InputCore",
             "Mover",
             "UMG",
@@ -25,7 +26,7 @@ public class RoftRunnerMode : ModuleRules
 
         if (Target.bBuildEditor)
         {
-            PrivateDependencyModuleNames.AddRange(new[] { "UnrealEd", "AssetRegistry" });
+            PrivateDependencyModuleNames.AddRange(new[] { "UnrealEd", "AssetRegistry", "UMGEditor", "Kismet" });
         }
     }
 }

@@ -13,9 +13,11 @@ FName UKosucuModuProjeAyarlari::GetCategoryName() const
     return TEXT("Oyun");
 }
 
+#if WITH_EDITOR
 FText UKosucuModuProjeAyarlari::GetSectionText() const
 {
     return LOCTEXT("SectionText", "Koşucu Modu");
 }
+#endif
 
 #undef LOCTEXT_NAMESPACE

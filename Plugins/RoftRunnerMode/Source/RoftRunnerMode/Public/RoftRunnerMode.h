@@ -12,6 +12,7 @@ private:
 #if WITH_EDITOR
     bool EditorKamerasiniDogrula(float DeltaTime);
     void EditorKarakterMateryaliniDogrula();
+    void EditorAnaMenuWidgetiniDogrula();
     FTSTicker::FDelegateHandle EditorTickerHandle;
 #endif
 };

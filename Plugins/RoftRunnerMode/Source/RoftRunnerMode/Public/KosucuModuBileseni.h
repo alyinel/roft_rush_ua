@@ -90,6 +90,7 @@ private:
     void BaslangicReferansiniOlustur();
     void HizSeviyesiniGuncelle(float DeltaTime);
     void SeritKontrolunuGuncelle(float DeltaTime);
+    void MobilDokunmatigiGuncelle(APlayerController* Kontrolcu);
     void MoverAyarlariniUygula();
     void GameAnimationSampleHizSiniriniUygula();
     void SprintDurumunuUygula();
@@ -108,4 +109,7 @@ private:
     bool bOtomatikBaslatildi = false;
     bool bIlkMetreDogrulandi = false;
     bool bKararliHizDogrulandi = false;
+    bool bDokunmaAktif = false;
+    bool bMobilZiplamaIstegi = false;
+    FVector2D DokunmaBaslangici = FVector2D::ZeroVector;
 };

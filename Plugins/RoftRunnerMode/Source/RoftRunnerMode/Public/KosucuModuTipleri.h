@@ -86,6 +86,12 @@ struct ROFTRUNNERMODE_API FKosucuModuAyarlari
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Kontroller", meta=(DisplayName="Alternatif Sağ Tuş"))
     FKey AlternatifSagTusu = EKeys::Right;
 
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Mobil Dokunmatik", meta=(DisplayName="Kaydırma Kontrollerini Etkinleştir"))
+    bool bMobilKaydirmaKontrolleri = true;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Mobil Dokunmatik", meta=(DisplayName="En Az Kaydırma Mesafesi", ClampMin="20.0", ForceUnits="px"))
+    float EnAzKaydirmaMesafesi = 70.0f;
+
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Zıplama", meta=(DisplayName="Zıplama Yukarı Hızı", ClampMin="0.0", ForceUnits="cm/s"))
     float ZiplamaYukariHizi = 700.0f;
 

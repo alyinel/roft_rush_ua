@@ -5,6 +5,8 @@
 #include "Tickable.h"
 #include "AnaMenuDunyaAltSistemi.generated.h"
 
+class UFpsSayaciWidget;
+
 UCLASS()
 class ROFTRUNNERMODE_API UAnaMenuDunyaAltSistemi : public UTickableWorldSubsystem
 {
@@ -14,5 +16,10 @@ public:
     virtual void Tick(float DeltaTime) override;
     virtual TStatId GetStatId() const override;
 private:
+    void CihazFpsSiniriniUygula();
+
     bool bMenuOlusturuldu = false;
+    bool bFpsSiniriUygulandi = false;
+    UPROPERTY(Transient)
+    TObjectPtr<UFpsSayaciWidget> FpsSayaci = nullptr;
 };

@@ -17,5 +17,7 @@ public:
     FKosucuModuAyarlari Ayarlar;
 
     virtual FName GetCategoryName() const override;
+#if WITH_EDITOR
     virtual FText GetSectionText() const override;
+#endif
 };
